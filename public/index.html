@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hana — WA Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f3f6f4; --card:#fff; --wa-green:#25D366; --wa-dark:#128C7E;
+      --muted:#6b7280; --radius:12px; --accent:linear-gradient(135deg,var(--wa-green),#1fa56a);
+      --card-shadow: 0 8px 20px rgba(16,24,40,0.06);
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial;margin:0;background:linear-gradient(180deg,#eef6f1,var(--bg));color:#0f172a;min-height:100vh}
+    .container{
+      max-width:1400px;
+      margin:28px auto;
+      padding:18px;
+      display:grid;
+      grid-template-columns:360px 320px 1fr;
+      gap:18px;
+      height:calc(100vh - 56px);
+      align-items:start;
+    }
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:var(--card-shadow);height:100%;overflow:hidden}
+    .header{display:flex;gap:10px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:18px;margin:0}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* QR Column */
+    .qr-col .status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .dot{width:10px;height:10px;border-radius:50%;background:#ddd}
+    .dot.qr{background:#f59e0b} .dot.auth{background:var(--wa-green)}
+    .actions{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:10px;
+      border:1px solid rgba(15,23,42,0.06);
+      background:#fff;
+      color:var(--wa-dark);
+      font-weight:600;
+      font-size:13px;
+      cursor:pointer;
+      box-shadow: 0 6px 14px rgba(12,20,12,0.04);
+      transition:transform .12s ease, box-shadow .12s ease, opacity .12s;
+      -webkit-tap-highlight-color: transparent;
+      white-space:nowrap;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(12,20,12,0.08)}
+    .btn:active{transform:translateY(0)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .btn svg{width:16px;height:16px;display:block;flex-shrink:0;opacity:.95}
+    .btn.ghost{background:transparent;border:1px solid rgba(15,23,42,0.04);color:var(--muted);font-weight:600}
+    .btn.download{background:linear-gradient(90deg,var(--wa-green),#1fa56a);border:none;color:#fff;box-shadow:0 10px 28px rgba(31,165,106,0.12)}
+    .btn.danger{background:#fff;border:1px solid rgba(220,38,38,0.10);color:#b91c1c}
+    .btn:focus-visible{
+      outline: 3px solid rgba(18,140,126,0.14);
+      outline-offset:2px;
+      border-radius:10px;
+    }
+
+    /* QR area */
+    .qr-area{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+      min-height:320px;
+    }
+    .qr-actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      flex-wrap:wrap;
+    }
+    .qr-actions .btn{
+      flex:1;
+      min-width:120px;
+      justify-content:center;
+    }
+    .qr-plate{background:#fff;padding:12px;border-radius:10px;box-shadow:0 10px 30px rgba(20,40,20,0.03)}
+    .qr-plate img{width:240px;height:240px;display:block}
+    .qr-meta{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+    .qr-countdown-badge{
+      font-size:13px;padding:6px 10px;border-radius:999px;background:rgba(15,23,42,0.04);color:var(--muted);
+      display:inline-flex;align-items:center;gap:8px;
+    }
+    .qr-progress{
+      width:220px;height:6px;background:rgba(15,23,42,0.06);border-radius:6px;overflow:hidden;
+      box-shadow:inset 0 -1px 0 rgba(255,255,255,0.4);
+    }
+    .qr-progress > i{
+      display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--wa-green),#1fa56a);transition:width 0.25s linear;
+    }
+
+    /* Contacts Column */
+    .contacts-col .card{
+      display:flex;
+      flex-direction:column;
+      height:100%;
+    }
+    .contacts-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      padding-bottom:8px;
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+    .contacts-list{
+      flex:1;
+      overflow-y:auto;
+      padding:4px;
+    }
+    .contact-card{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:12px;
+      background:linear-gradient(180deg, #ffffff, #f9fff9);
+      border:1px solid rgba(200,245,220,0.6);
+      margin-bottom:10px;
+      box-shadow: 0 6px 18px rgba(18,140,126,0.04),
+                  0 1px 0 rgba(255,255,255,0.8) inset;
+      cursor:pointer;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+      outline: none;
+    }
+    .contact-card:hover{
+      transform: translateY(-4px);
+      box-shadow:
+        0 12px 30px rgba(18,140,126,0.12),
+        0 6px 18px rgba(12,20,12,0.04);
+      border-color: rgba(18,140,126,0.18);
+    }
+    .contact-card.selected{
+      border: 2px solid rgba(18,140,126,0.16);
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:
+        0 16px 36px rgba(18,140,126,0.16),
+        0 8px 24px rgba(12,20,12,0.06);
+    }
+    .contact-avatar{
+      width:42px;height:42px;border-radius:10px;
+      background:linear-gradient(180deg,#eafaf3,#dff6ec);
+      color:var(--wa-dark);display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:15px;
+      box-shadow: 0 4px 14px rgba(18,140,126,0.04);
+      border: 1px solid rgba(18,140,126,0.06);
+      flex-shrink:0;
+    }
+    .contact-meta{flex:1;min-width:0}
+    .contact-name{font-weight:700;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px}
+    .contact-last{font-size:12px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    .contact-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+    .contact-unread{
+      background: linear-gradient(180deg,var(--wa-green),#1fa56a);
+      color:#fff;padding:4px 6px;border-radius:999px;font-size:11px;min-width:20px;text-align:center;
+      box-shadow: 0 6px 18px rgba(37,211,102,0.12);
+    }
+    .contact-toggle{transform:scale(1);cursor:pointer}
+    .contact-toggle:focus {
+      outline: 2px solid rgba(18,140,126,0.14);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* Logs Column */
+    .logs-col .card{
+      display:flex;
+      flex-direction:column;
+      height:100%;
+    }
+    .logs-header{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:12px;
+      padding-bottom:12px;
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+    .logs-header .search{
+      flex:1;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid #eef2f6;
+      font-size:14px;
+    }
+    .log-window{
+      flex:1;
+      overflow-y:auto;
+      padding:12px;
+      border-radius:10px;
+      background:#fff;
+      box-shadow:0 8px 30px rgba(16,24,40,0.04);
+    }
+    .msg{
+      display:flex;
+      gap:10px;
+      padding:10px;
+      border-radius:8px;
+      margin-bottom:10px;
+      border:1px solid #f1f5f9;
+      background:linear-gradient(180deg,#f9fff9,#f0faf3);
+    }
+    .msg-time{
+      min-width:80px;
+      color:var(--muted);
+      font-size:12px;
+      flex-shrink:0;
+    }
+    .msg-body{flex:1}
+    .msg-from{
+      font-weight:700;
+      color:#128C7E;
+      margin-bottom:4px;
+      font-size:14px;
+    }
+    .msg-content{
+      font-size:14px;
+      line-height:1.4;
+    }
+
+    /* responsive */
+    @media (max-width:1100px){
+      .container{
+        grid-template-columns:repeat(2,1fr);
+        grid-template-rows:auto auto;
+        height:auto;
+      }
+      .qr-col{
+        grid-column:span 2;
+      }
+      .contacts-col, .logs-col{
+        height:500px;
+      }
+    }
+    @media (max-width:768px){
+      .container{
+        grid-template-columns:1fr;
+        grid-template-rows:auto auto auto;
+        padding:12px;
+      }
+      .qr-col{
+        grid-column:span 1;
+      }
+      .qr-actions{
+        flex-direction:column;
+      }
+      .qr-actions .btn{
+        width:100%;
+      }
+      .contacts-col, .logs-col{
+        height:400px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Kolom 1: QR -->
+    <div class="qr-col">
+      <div class="card">
+        <div class="header">
+          <div class="logo">H</div>
+          <div>
+            <h1>Hana — WA Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="status-row" style="margin-top:12px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div id="dot" class="dot"></div>
+            <div>
+              <div id="statusText">Status: connecting...</div>
+              <div class="muted" id="subStatus">Menunggu koneksi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-area">
+          <div class="qr-actions">
+            <button id="clearBtn" class="btn ghost" aria-label="Clear logs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l6-6"></path><path d="M14 10l7-7-3-1-9 9"></path><path d="M7 13l-4 4"></path></svg>
+              <span>Clear</span>
+            </button>
+
+            <button id="downloadBtn" class="btn download" aria-label="Download QR">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Download QR</span>
+            </button>
+
+            <button id="logoutWebBtn" class="btn ghost" title="Logout Web Session">
+              Logout Web
+            </button>
+
+            <button id="logoutBtn" class="btn danger" title="logout session" aria-label="Logout">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <span>Logout WhatsApp</span>
+            </button>
+          </div>
+
+          <div id="qrBox" style="opacity:0;transition:all .25s">
+            <div class="qr-plate"><img id="qr" src="" alt="qr" /></div>
+
+            <!-- countdown + progress -->
+            <div class="qr-meta" id="qrMeta" style="display:none">
+              <div class="qr-countdown-badge" id="qrCountdown">Expires in: 20s</div>
+              <div class="qr-progress"><i id="qrProgressInner" style="width:100%"></i></div>
+            </div>
+
+            <div class="muted" style="text-align:center; margin-top:8px">Scan QR dengan WhatsApp</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom 2: Kontak -->
+    <div class="contacts-col">
+      <div class="card">
+        <div class="contacts-header">
+          <div style="font-weight:600">Kontak</div>
+          <div class="muted">Status Bot</div>
+        </div>
+
+        <div class="contacts-list" id="contactsList" aria-live="polite">
+          <div class="muted" style="text-align:center;padding:20px">Belum ada kontak.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kolom 3: Logs -->
+    <div class="logs-col">
+      <div class="card">
+        <div class="logs-header">
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:16px">Logs</div>
+            <div class="muted">Klik kontak untuk lihat riwayat pesan</div>
+          </div>
+          <input id="search" class="search" placeholder="Cari pesan..." />
+        </div>
+
+        <div class="log-window" id="logWindow">
+          <div id="logEmpty" class="muted" style="text-align:center;padding:40px">
+            Silakan pilih kontak untuk menampilkan riwayat pesan.
+          </div>
+          <div id="messages"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const logoutBtn = document.getElementById('logoutBtn');
+    const statusText = document.getElementById('statusText');
+    const subStatus = document.getElementById('subStatus');
+    const dot = document.getElementById('dot');
+    const qrImg = document.getElementById('qr');
+    const qrBox = document.getElementById('qrBox');
+    const qrMeta = document.getElementById('qrMeta');
+    const qrCountdownEl = document.getElementById('qrCountdown');
+    const qrProgressInner = document.getElementById('qrProgressInner');
+    const contactsList = document.getElementById('contactsList');
+    const messagesDiv = document.getElementById('messages');
+    const logEmpty = document.getElementById('logEmpty');
+    const searchInput = document.getElementById('search');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const logoutWebBtn = document.getElementById('logoutWebBtn');
+
+    if (logoutWebBtn) {
+      logoutWebBtn.addEventListener('click', async () => {
+        const ok = confirm('Logout dari dashboard? (tidak akan memutus session WhatsApp)');
+        if (!ok) return;
+        try {
+          logoutWebBtn.disabled = true;
+          const resp = await fetch('/auth/logout', { method: 'POST' });
+          const j = await resp.json();
+          if (j.ok) {
+            alert('Berhasil logout dari dashboard.');
+            window.location.href = '/login.html';
+          } else {
+            alert('Logout gagal: ' + (j.error || 'unknown'));
+          }
+        } catch (e) {
+          alert('Request logout gagal: ' + (e && e.message));
+          console.error('Web logout error', e);
+        } finally {
+          logoutWebBtn.disabled = false;
+        }
+      });
+    }
+
+    let contacts = [];
+    let messagesCache = {};
+    let selectedContact = null;
+    let currentStatus = null;
+
+    // countdown state
+    let qrTimer = null;
+    let qrRemaining = 0;
+    let qrTotal = 0;
+
+    function startQrCountdown(seconds) {
+      stopQrCountdown();
+      if (!seconds || seconds <= 0) {
+        qrMeta.style.display = 'none';
+        return;
+      }
+      qrTotal = seconds;
+      qrRemaining = seconds;
+      qrMeta.style.display = 'flex';
+      updateQrCountdownUI();
+      qrTimer = setInterval(() => {
+        qrRemaining = Math.max(0, qrRemaining - 1);
+        updateQrCountdownUI();
+        if (qrRemaining <= 0) {
+          stopQrCountdown();
+          qrCountdownEl.textContent = 'QR akan berganti';
+          qrProgressInner.style.width = '0%';
+        }
+      }, 1000);
+    }
+
+    function stopQrCountdown() {
+      if (qrTimer) {
+        clearInterval(qrTimer);
+        qrTimer = null;
+      }
+      qrRemaining = 0;
+      qrTotal = 0;
+    }
+
+    function updateQrCountdownUI() {
+      qrCountdownEl.textContent = `Expires in: ${qrRemaining}s`;
+      const pct = qrTotal > 0 ? Math.round((qrRemaining / qrTotal) * 100) : 0;
+      qrProgressInner.style.width = pct + '%';
+    }
+
+    function updateButtonVisibility(status) {
+      const downloadBtn = document.getElementById('downloadBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      
+      downloadBtn.style.display = 'none';
+      logoutBtn.style.display = 'none';
+      
+      if (status === 'qr') {
+        downloadBtn.style.display = 'flex';
+      } else if (status === 'ready' || status === 'authenticated') {
+        logoutBtn.style.display = 'flex';
+      }
+    }
+
+    function renderContacts() {
+      contactsList.innerHTML = '';
+      if (!contacts.length) {
+        contactsList.innerHTML = '<div class="muted" style="text-align:center;padding:20px">Belum ada kontak.</div>';
+        return;
+      }
+
+      contacts.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'contact-card';
+        card.setAttribute('role','button');
+        card.setAttribute('tabindex','0');
+        card.dataset.id = c.id;
+
+        // avatar
+        const avatar = document.createElement('div');
+        avatar.className = 'contact-avatar';
+        avatar.textContent = (c.name||'--').slice(0,2).toUpperCase();
+
+        // meta
+        const meta = document.createElement('div');
+        meta.className = 'contact-meta';
+        const name = document.createElement('div'); name.className='contact-name'; name.textContent = c.name;
+        const last = document.createElement('div'); last.className='contact-last'; last.textContent = c.lastMsg || '';
+        meta.appendChild(name); meta.appendChild(last);
+
+        // right area: unread + toggle
+        const right = document.createElement('div'); right.className='contact-right';
+        if (c.unread) {
+          const unread = document.createElement('div'); unread.className='contact-unread'; unread.textContent = c.unread;
+          right.appendChild(unread);
+        }
+        const toggle = document.createElement('input'); toggle.type='checkbox'; toggle.checked = !!c.active; toggle.className='contact-toggle';
+        toggle.addEventListener('change', (e) => {
+          socket.emit('toggle_contact', { id: c.id, active: e.target.checked });
+        });
+        right.appendChild(toggle);
+
+        card.appendChild(avatar);
+        card.appendChild(meta);
+        card.appendChild(right);
+
+        // click + keyboard handlers
+        const activate = () => {
+          document.querySelectorAll('.contact-card').forEach(x=>x.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedContact = c.id;
+          socket.emit('get_messages', c.id);
+          if (messagesCache[c.id]) renderMessages(messagesCache[c.id]);
+          card.focus();
+        };
+        card.addEventListener('click', activate);
+        card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(); } });
+
+        contactsList.appendChild(card);
+      });
+    }
+
+    function renderMessages(msgs) {
+      messagesDiv.innerHTML = '';
+      if (!msgs || !msgs.length) { 
+        logEmpty.style.display = 'block'; 
+        return; 
+      }
+      logEmpty.style.display = 'none';
+      msgs.slice().reverse().forEach(m => {
+        const wrap = document.createElement('div'); wrap.className='msg';
+        const t = document.createElement('div'); t.className='msg-time';
+        const ts = String(m.ts).length === 13 ? m.ts : (String(m.ts).length === 10 ? m.ts*1000 : m.ts);
+        t.textContent = new Date(ts).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const b = document.createElement('div'); b.className='msg-body';
+        const from = document.createElement('div'); from.className='msg-from';
+        from.textContent = (m.from||'').replace('@c.us','');
+        const body = document.createElement('div'); body.className='msg-content'; body.textContent = m.body || '';
+        b.appendChild(from); b.appendChild(body);
+        wrap.appendChild(t); wrap.appendChild(b);
+        messagesDiv.appendChild(wrap);
+      });
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // socket listeners
+    socket.on('connect', () => {
+      statusText.textContent = 'Status: connected';
+      subStatus.textContent = 'Menunggu data dari server...';
+      dot.className = 'dot';
+    });
+
+    socket.on('status', s => {
+      currentStatus = s;
+      updateButtonVisibility(s);
+      
+      if (s === 'qr') {
+        statusText.textContent='Status: QR';
+        dot.className='dot qr';
+        qrBox.style.opacity=1;
+        subStatus.textContent='Scan QR dengan WhatsApp';
+      } else if (s === 'authenticated') {
+        statusText.textContent='Status: Authenticated';
+        dot.className='dot auth';
+        qrBox.style.opacity=0;
+        subStatus.textContent='Session tersimpan';
+        stopQrCountdown();
+        qrMeta.style.display = 'none';
+      } else if (s === 'ready') {
+        statusText.textContent='Status: Ready';
+        dot.className='dot auth';
+        qrBox.style.opacity=0;
+        subStatus.textContent='WhatsApp siap';
+        stopQrCountdown();
+        qrMeta.style.display = 'none';
+      } else if (s === 'logging_out') {
+        statusText.textContent='Status: Logging out...';
+        dot.className='dot';
+        subStatus.textContent='Sedang logout...';
+        stopQrCountdown();
+        qrMeta.style.display = 'none';
+      } else if (s === 'server_ready' || s === 'logged_out' || s === 'already_logged_out') {
+        statusText.textContent='Status: Logged out';
+        dot.className='dot';
+        qrBox.style.opacity=0;
+        subStatus.textContent='Session tidak aktif';
+        stopQrCountdown();
+        qrMeta.style.display = 'none';
+      } else {
+        statusText.textContent = 'Status: ' + s;
+        subStatus.textContent = '';
+      }
+    });
+
+    socket.on('clear_qr', () => {
+      qrImg.src = '';
+      qrImg.dataset.latest = '';
+      qrBox.style.opacity = 0;
+      stopQrCountdown();
+      qrMeta.style.display = 'none';
+    });
+
+    socket.on('qr', payload => {
+      let dataUrl = null;
+      let expiresIn = 20;
+      if (!payload) return;
+      if (typeof payload === 'string') {
+        dataUrl = payload;
+      } else if (payload.url) {
+        dataUrl = payload.url;
+        if (payload.expiresIn && Number.isFinite(payload.expiresIn)) expiresIn = Number(payload.expiresIn);
+      }
+      if (!dataUrl) return;
+
+      qrImg.src = dataUrl;
+      qrImg.dataset.latest = dataUrl;
+      qrBox.style.opacity = 1;
+      qrImg.onload = () => qrBox.style.opacity = 1;
+
+      startQrCountdown(expiresIn);
+    });
+
+    socket.on('contacts', arr => {
+      contacts = arr;
+      renderContacts();
+    });
+
+    socket.on('message', m => {
+      const id = m.from;
+      messagesCache[id] = messagesCache[id] || [];
+      messagesCache[id].push({ from: m.from, body: m.body, ts: m.ts || Math.floor(Date.now()/1000) });
+      if (selectedContact === id) renderMessages(messagesCache[id]);
+    });
+
+    socket.on('messages_for', payload => {
+      messagesCache[payload.id] = payload.messages || [];
+      if (selectedContact === payload.id) renderMessages(messagesCache[payload.id]);
+    });
+
+    socket.on('toggled', ({ id, active }) => {
+      // server will re-emit contacts
+    });
+
+    searchInput.addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      if (!selectedContact) return;
+      const filtered = (messagesCache[selectedContact] || []).filter(m => (m.body||'').toLowerCase().includes(q));
+      renderMessages(filtered);
+    });
+
+    clearBtn.addEventListener('click', () => { messagesDiv.innerHTML=''; logEmpty.style.display='block'; });
+
+    downloadBtn.addEventListener('click', () => {
+      const data = qrImg.dataset.latest || qrImg.src;
+      if (!data) return alert('QR belum tersedia');
+      const a = document.createElement('a'); a.href = data; a.download = 'whatsapp-qr.png'; a.click();
+    });
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        if (!(currentStatus === 'ready' || currentStatus === 'authenticated')) {
+          return;
+        }
+
+        const ok = confirm('Logout session WhatsApp? (Perangkat tertaut akan dihapus dari session ini)');
+        if (!ok) return;
+
+        logoutBtn.disabled = true;
+        const prevText = logoutBtn.textContent;
+        logoutBtn.textContent = 'Logging out...';
+
+        try {
+          const resp = await fetch('/logout', { method: 'POST' });
+          const j = await resp.json();
+          if (j.ok) {
+            alert('Berhasil logout. Silakan scan QR lagi untuk connect kembali.');
+            window.location.reload();
+            return;
+          } else {
+            alert('Logout gagal: ' + (j.error || 'unknown'));
+          }
+        } catch (e) {
+          alert('Request logout gagal: ' + (e && e.message));
+          console.error('Logout request error', e);
+        } finally {
+          logoutBtn.disabled = false;
+          logoutBtn.textContent = 'Logout';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

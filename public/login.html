@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — LPK Mitsu Gakuen</title>
+  <meta name="description" content="Login admin dashboard LPK Mitsu Gakuen" />
+  <style>
+    :root{
+      --bg:#f6fbfb;
+      --card:#ffffff;
+      --accent-red:#d82b2b; /* from logo */
+      --accent-deep:#0c2b3a; /* deep navy */
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.7);
+      --radius:16px;
+      --shadow: 0 12px 30px rgba(10,20,30,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,Arial,Helvetica,sans-serif;
+      background: linear-gradient(180deg,#f7fbfb 0%, #eef7f6 60%);
+      display:flex;align-items:center;justify-content:center;padding:24px;color:var(--accent-deep);
+    }
+
+    .wrap{width:100%;max-width:980px;display:grid;grid-template-columns:420px 1fr;gap:28px;align-items:center}
+
+    /* left: visual */
+    .visual{
+      background: linear-gradient(180deg, rgba(216,43,43,0.06), rgba(12,43,58,0.02));
+      border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center
+    }
+    .logo-wrap{width:180px;height:180px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(12,43,58,0.06);}
+    .logo-wrap img{width:84%;height:84%;object-fit:contain;border-radius:50%}
+    .brand{font-weight:800;font-size:20px;color:var(--accent-deep);letter-spacing:0.6px}
+    .tag{color:var(--muted);font-size:13px;text-align:center;max-width:300px}
+
+    /* right: card */
+    .card{background:var(--card);border-radius:16px;padding:28px;box-shadow:var(--shadow);}
+    .card h2{margin:0 0 6px 0;font-size:20px}
+    .card p{margin:0 0 18px 0;color:var(--muted)}
+
+    form{display:flex;flex-direction:column;gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"],input[type="password"]{padding:12px 14px;border-radius:10px;border:1px solid #e7eef0;font-size:15px}
+
+    .actions{display:flex;gap:12px;align-items:center;margin-top:8px}
+    .btn{flex:1;padding:12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent-red),#ff5a5a);color:#fff;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(12,43,58,0.06);color:var(--accent-deep);font-weight:600}
+
+    .info-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+    .small{font-size:12px;color:var(--muted)}
+
+    .note{margin-top:12px;font-size:13px;color:var(--muted)}
+
+    .center{display:flex;align-items:center;justify-content:center}
+
+    /* errors & loading */
+    .error{color:#b91c1c;background:#fff5f5;padding:8px;border-radius:8px;border:1px solid #fee2e2}
+    .spinner{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,0.3);border-top-color:rgba(255,255,255,0.9);animation:spin 1s linear infinite;display:inline-block}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* responsive */
+    @media (max-width:880px){.wrap{grid-template-columns:1fr;}.visual{order:2;padding:18px}.card{order:1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="visual" aria-hidden="true">
+      <div class="logo-wrap">
+        <img src="/dokumen/logolpk.png" alt="Logo" class="logo">
+      </div>
+      <div class="brand">LPK Mitsu Gakuen</div>
+      <div class="tag">Training &amp; Japanese Learning Center — prepare for work and internship in Japan</div>
+    </div>
+
+    <div class="card" role="main" aria-labelledby="title">
+      <h2 id="title">Masuk ke Dashboard Admin</h2>
+      <div id="alert" style="display:none"></div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" placeholder="username"  required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="password" name="password" type="password" placeholder="Masukkan password" required style="flex:1" />
+            <button type="button" id="togglePwd" aria-label="show password" class="btn secondary" style="flex:0 0 110px;padding:8px 10px">Tampilkan</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="submitBtn" class="btn" type="submit">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('alert');
+    const submitBtn = document.getElementById('submitBtn');
+    const togglePwd = document.getElementById('togglePwd');
+    const pwdInput = document.getElementById('password');
+
+    togglePwd.addEventListener('click', () => {
+      const t = pwdInput.type === 'password' ? 'text' : 'password';
+      pwdInput.type = t;
+      togglePwd.textContent = t === 'password' ? 'Tampilkan' : 'Sembunyikan';
+    });
+
+    function showAlert(msg, type='error'){
+      alertBox.style.display = '';
+      alertBox.innerHTML = '';
+      if(type === 'error'){
+        alertBox.className = 'error';
+        alertBox.textContent = msg;
+      } else {
+        alertBox.className = '';
+        alertBox.textContent = msg;
+      }
+    }
+
+    function clearAlert(){ alertBox.style.display = 'none'; alertBox.textContent = ''; alertBox.className = ''; }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); clearAlert();
+      submitBtn.disabled = true;
+      const prev = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<span class="spinner"></span> Masuk...';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ username, password })
+        });
+        const j = await res.json();
+        if(j.ok){
+          // redirect to dashboard
+          window.location.href = j.redirect || '/';
+          return;
+        }
+        showAlert('Login gagal: ' + (j.error || 'Unknown'));
+      } catch (err) {
+        showAlert('Terjadi kesalahan jaringan: ' + (err && err.message));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prev;
+      }
+    });
+
+    // accessibility: focus username
+    document.getElementById('username').focus();
+  </script>
+</body>
+</html>
